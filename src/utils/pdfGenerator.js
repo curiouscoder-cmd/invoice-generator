@@ -201,15 +201,43 @@ export function generatePDF(formData, invoiceType) {
   const splitTerms = doc.splitTextToSize(termsText, 182)
   doc.text(splitTerms, 14, termsY)
   
-  // Bank Details
-  const bankY = termsY + splitTerms.length * 3 + 3
-  doc.setFontSize(9)
-  doc.setFont('helvetica', 'bold')
-  doc.setFillColor(255, 255, 0)
-  doc.rect(14, bankY, 182, 5, 'F')
+  // Bank Details using autoTable for proper font rendering
+  const bankY = termsY + splitTerms.length * 3 + 5
   
-  const bankDetails = `Bank Details: ${formData.bankName}   Ac holder: ${formData.accountHolder}   Ac/No: ${formData.accountNumber}   IFSC: ${formData.ifscCode}   Branch: ${formData.branch}`
-  doc.text(bankDetails, 16, bankY + 3.5)
+  doc.autoTable({
+    startY: bankY,
+    head: [],
+    body: [[
+      { content: 'Bank Details:', styles: { fontStyle: 'bold' } },
+      formData.bankName,
+      { content: 'Ac holder:', styles: { fontStyle: 'bold' } },
+      formData.accountHolder,
+      { content: 'Ac/No:', styles: { fontStyle: 'bold' } },
+      formData.accountNumber
+    ],
+    [
+      { content: 'IFSC:', styles: { fontStyle: 'bold' } },
+      formData.ifscCode,
+      { content: 'Branch:', styles: { fontStyle: 'bold' } },
+      { content: formData.branch, colSpan: 3 }
+    ]],
+    theme: 'plain',
+    styles: { 
+      fontSize: 8, 
+      cellPadding: 1,
+      fillColor: [255, 255, 0],
+      textColor: [0, 0, 0]
+    },
+    columnStyles: {
+      0: { cellWidth: 22 },
+      1: { cellWidth: 28 },
+      2: { cellWidth: 18 },
+      3: { cellWidth: 28 },
+      4: { cellWidth: 14 },
+      5: { cellWidth: 72 }
+    },
+    margin: { left: 14, right: 14 }
+  })
   
   // Save PDF
   const fileName = `Invoice_${formData.invoiceNumber}_${formData.clientName.replace(/\s+/g, '_')}.pdf`
